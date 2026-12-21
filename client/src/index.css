@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+/* 디자인 토큰. Tailwind 클래스로 쓰입니다. 예: bg-night, text-gold, text-sub */
+@theme {
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+
+  --color-night: #0e2a23; /* 밤 녹색 */
+  --color-ink: #1b332b; /* 글자 */
+  --color-sub: #5b6f67; /* 보조 글자 */
+  --color-ok: #2c6450; /* 가능 */
+  --color-maybe: #f3e6c4; /* 애매 */
+  --color-no: #f2f5f3; /* 불가 */
+  --color-gold: #e3bc6a; /* 금색 */
+  --color-berry: #a8322a; /* 빨강 */
+  --color-overlap: #f6e9c8; /* 겹치는 시간 */
+  --color-confirm: #7e241f; /* 확정 배경 */
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  @apply bg-white font-sans text-[14px] text-ink antialiased;
+}

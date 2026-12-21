@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.vercel/
+
+# 비밀 값
+.env
+.env.*
+!.env.example
+
+# Prisma가 빌드마다 생성하는 클라이언트
+server/src/generated/
+
+*.log
+.DS_Store

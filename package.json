@@ -1,0 +1,33 @@
+{
+  "name": "letsmeet",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json && npm run typecheck -w server && npm run typecheck -w client",
+    "test": "npm run test -w server",
+    "build": "npm run build -w client",
+    "vercel-build": "node scripts/vercel-build.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.0.0",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.76.0"
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true
+  }
+}
