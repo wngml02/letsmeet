@@ -1,0 +1,71 @@
+// 테이블에 담을 수 없는 규칙(시간 범위, 확정 정보 짝 맞춤 등)은
+// migrations/*/migration.sql 의 CHECK 제약으로 DB가 직접 보장합니다.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  MAYBE
+  UNAVAILABLE
+}
+
+model Meeting {
+  id                String        @id @default(uuid()) @db.Uuid
+  publicId          String        @unique @map("public_id") @db.VarChar(22)
+  name              String        @db.VarChar(40)
+  startDate         DateTime      @map("start_date") @db.Date
+  endDate           DateTime      @map("end_date") @db.Date
+  confirmedDate     DateTime?     @map("confirmed_date") @db.Date
+  confirmedStartMin Int?          @map("confirmed_start_min")
+  hostTokenHash     String        @map("host_token_hash") @db.Char(64)
+  createdAt         DateTime      @default(now()) @map("created_at")
+  participants      Participant[]
+
+  @@map("meeting")
+}
+
+model Participant {
+  id             String         @id @default(uuid()) @db.Uuid
+  meetingId      String         @map("meeting_id") @db.Uuid
+  nickname       String         @db.VarChar(12)
+  pinHash        String         @map("pin_hash")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  meeting        Meeting        @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  availabilities Availability[]
+
+  @@unique([meetingId, nickname])
+  @@map("participant")
+}
+
+model Availability {
+  id            String             @id @default(uuid()) @db.Uuid
+  participantId String             @map("participant_id") @db.Uuid
+  date          DateTime           @db.Date
+  status        AvailabilityStatus
+  startMin      Int?               @map("start_min")
+  endMin        Int?               @map("end_min")
+  memo          String?            @db.VarChar(200)
+  participant   Participant        @relation(fields: [participantId], references: [id], onDelete: Cascade)
+
+  @@unique([participantId, date])
+  @@map("availability")
+}
+
+// 서버리스 함수는 인스턴스끼리 메모리를 공유하지 않으므로 횟수 제한 카운터를 DB에 둡니다.
+model RateLimit {
+  key         String
+  windowStart DateTime @map("window_start")
+  count       Int
+  expiresAt   DateTime @map("expires_at")
+
+  @@id([key, windowStart])
+  @@index([expiresAt])
+  @@map("rate_limit")
+}

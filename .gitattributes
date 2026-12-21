@@ -1,0 +1,5 @@
+# 모든 텍스트 파일을 LF로 고정합니다.
+# Prisma는 마이그레이션 SQL의 체크섬을 DB에 기록하므로, Windows(CRLF)와 Vercel/CI(LF)에서
+# 줄바꿈이 달라지면 "적용된 마이그레이션이 수정됐다"는 경고가 납니다.
+* text=auto eol=lf
+*.png binary
