@@ -98,3 +98,16 @@ export interface Summary {
 export function getSummary(id: string) {
   return request<Summary>("GET", `/meetings/${encodeURIComponent(id)}/summary`);
 }
+
+/** 관리 링크의 토큰을 방장 쿠키로 바꿉니다. */
+export function openHostSession(id: string, token: string) {
+  return request<void>("POST", `/meetings/${encodeURIComponent(id)}/host-session`, { token });
+}
+
+export function confirmMeeting(id: string, date: string, startMin: number) {
+  return request<{ confirmed: NonNullable<Meeting["confirmed"]> }>("POST", `/meetings/${id}/confirm`, { date, startMin });
+}
+
+export function cancelConfirm(id: string) {
+  return request<void>("DELETE", `/meetings/${id}/confirm`);
+}

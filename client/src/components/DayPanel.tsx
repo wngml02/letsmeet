@@ -1,11 +1,10 @@
 import type { Entry, Status } from "../api/meetings";
 import { formatDate } from "../lib/date";
+import { CONTROL_BOX } from "../lib/styles";
 import { STATUS_LABEL, STATUSES } from "../lib/status";
-import { END_TIMES, formatTime, START_TIMES } from "../lib/time";
+import { END_TIMES, START_TIMES } from "../lib/time";
 import { StatusIcon } from "./StatusIcon";
-
-const BOX =
-  "h-11 w-full min-w-0 appearance-none rounded-[10px] border border-line bg-white text-[16px] text-ink focus:border-ok focus:outline-none";
+import { TimeSelect } from "./TimeSelect";
 
 interface DayPanelProps {
   date: string;
@@ -73,34 +72,9 @@ export function DayPanel({ date, entry, onChange }: DayPanelProps) {
           autoComplete="off"
           value={entry.memo ?? ""}
           onChange={(e) => onChange({ ...entry, memo: e.target.value || null })}
-          className={`${BOX} mt-2.5 px-3.5 placeholder:text-sub/60`}
+          className={`${CONTROL_BOX} mt-2.5 px-3.5 placeholder:text-sub/60`}
         />
       )}
     </section>
-  );
-}
-
-interface TimeSelectProps {
-  label: string;
-  value: number | null;
-  options: number[];
-  onChange: (value: number | null) => void;
-}
-
-function TimeSelect({ label, value, options, onChange }: TimeSelectProps) {
-  return (
-    <select
-      aria-label={label}
-      value={value ?? ""}
-      onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}
-      className={`${BOX} px-2 [text-align-last:center]`}
-    >
-      <option value="">제한 없음</option>
-      {options.map((min) => (
-        <option key={min} value={min}>
-          {formatTime(min)}
-        </option>
-      ))}
-    </select>
   );
 }

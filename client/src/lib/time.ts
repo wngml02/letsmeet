@@ -38,7 +38,7 @@ export function periodOf(min: number): string {
 }
 
 /** 저녁 6시, 오후 2시 30분 */
-function speak(min: number, withPeriod = true): string {
+export function speak(min: number, withPeriod = true): string {
   const minutes = min % 60 === 0 ? "" : ` ${min % 60}분`;
   return `${withPeriod ? `${periodOf(min)} ` : ""}${Math.floor(min / 60) % 12 || 12}시${minutes}`;
 }

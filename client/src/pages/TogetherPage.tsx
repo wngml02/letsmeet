@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useParams } from "react-router";
-import { getSummary, type Summary } from "../api/meetings";
+import { getMeeting, getSummary, type Summary } from "../api/meetings";
 import { ButtonLink } from "../components/Button";
 import { Calendar } from "../components/Calendar";
+import { ConfirmForm } from "../components/ConfirmForm";
 import { CountCell } from "../components/CountCell";
 import { DayDetail } from "../components/DayDetail";
 import { LoadFailedScreen, LoadingScreen } from "../components/LoadScreens";
@@ -12,6 +13,11 @@ import { shortDate } from "../lib/date";
 import { periodOf } from "../lib/time";
 import { useLoad } from "../lib/useLoad";
 
+async function load(id: string) {
+  const [summary, meeting] = await Promise.all([getSummary(id), getMeeting(id)]);
+  return { summary, isHost: meeting.isHost };
+}
+
 /** /m/:id/all */
 export function TogetherPage() {
   const { id = "" } = useParams();
@@ -19,13 +25,13 @@ export function TogetherPage() {
 }
 
 function TogetherLoader({ id }: { id: string }) {
-  const { state, reload } = useLoad(getSummary, id);
+  const { state, reload } = useLoad(load, id);
   if (state.step === "loading") return <LoadingScreen />;
   if (state.step === "failed") return <LoadFailedScreen error={state.error} onRetry={reload} />;
-  return <Together summary={state.data} />;
+  return <Together {...state.data} />;
 }
 
-function Together({ summary }: { summary: Summary }) {
+function Together({ summary, isHost }: { summary: Summary; isHost: boolean }) {
   const { meeting, participants, respondedCount, days, recommendations } = summary;
   const bestDate = recommendations[0]?.date;
   const [selected, setSelected] = useState(bestDate ?? meeting.startDate);
@@ -89,8 +95,17 @@ function Together({ summary }: { summary: Summary }) {
           </>
         )}
 
-        <ButtonLink to={`/m/${meeting.publicId}`} variant="outline" className="mt-7">
-          내 날짜 고르러 가기
+        {isHost && !meeting.confirmed && (
+          <ConfirmForm
+            key={selected} // 날짜를 바꾸면 그 날짜에 맞는 시작 시간으로 새로 시작합니다.
+            meetingId={meeting.publicId}
+            date={selected}
+            dateLabel={shortDate(selected, meeting.startDate)}
+            best={dayByDate.get(selected)?.best ?? null}
+          />
+        )}
+        <ButtonLink to={`/m/${meeting.publicId}`} variant="outline" className={isHost ? "mt-2.5" : "mt-7"}>
+          {meeting.confirmed ? "정해진 날 보기" : "내 날짜 고르러 가기"}
         </ButtonLink>
       </div>
     </main>
