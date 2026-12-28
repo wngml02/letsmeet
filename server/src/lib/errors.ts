@@ -21,6 +21,13 @@ export class AppError extends Error {
   }
 }
 
+/** 횟수 제한 초과. errorHandler가 Retry-After 헤더를 붙입니다. */
+export class RateLimitedError extends AppError {
+  constructor(readonly retryAfterSec: number) {
+    super(429, "RATE_LIMITED", "시도가 너무 많아요. 잠시 후 다시 해 주세요.");
+  }
+}
+
 export interface ErrorBody {
   error: { code: ErrorCode; message: string; details?: unknown };
 }
