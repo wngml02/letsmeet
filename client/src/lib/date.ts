@@ -40,3 +40,9 @@ export function toCalendarPages(startDate: string, endDate: string): string[][] 
   const months = [...new Set(dates.map((date) => date.slice(0, 7)))];
   return months.map((month) => dates.filter((date) => date.startsWith(month)));
 }
+
+/** 27일. 기준 날짜와 달이 다르면 1월 2일처럼 달도 적습니다. */
+export function shortDate(date: string, base: string): string {
+  const day = `${dayOf(date)}일`;
+  return date.slice(0, 7) === base.slice(0, 7) ? day : `${monthOf(date)}월 ${day}`;
+}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ApiError, errorMessage } from "../api/client";
 import { type Entry, leaveMeeting, type Meeting, saveMyEntries } from "../api/meetings";
-import { Button } from "../components/Button";
+import { Button, ButtonLink } from "../components/Button";
 import { Calendar } from "../components/Calendar";
 import { DayCell } from "../components/DayCell";
 import { DayPanel } from "../components/DayPanel";
@@ -120,6 +120,12 @@ export function MyDates({ meeting, nickname, initialEntries, onLeft }: MyDatesPr
         <Button variant="berry" disabled={saving} onClick={handleSave} className="mt-3">
           {saving ? "저장하는 중…" : "내 날짜 저장하기"}
         </Button>
+        {/* 저장하지 않고 옮겨 가면 고른 내용이 사라지므로, 저장된 상태에서만 보여 줍니다. */}
+        {!dirty && (
+          <ButtonLink to={`/m/${publicId}/all`} variant="outline" className="mt-2.5">
+            모두의 날짜 보기
+          </ButtonLink>
+        )}
         <button
           type="button"
           onClick={handleLeave}

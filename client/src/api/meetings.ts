@@ -60,3 +60,41 @@ export function getMyEntries(id: string) {
 export function saveMyEntries(id: string, entries: Entry[]) {
   return request<{ entries: Entry[] }>("PUT", `/meetings/${id}/me/availability`, { entries });
 }
+
+/** 인원 구성이 같은 시간 구간. 배열에는 참여자 ID가 들어 있습니다. */
+export interface Segment {
+  startMin: number;
+  endMin: number;
+  available: string[];
+  maybe: string[];
+  unavailable: string[];
+}
+
+export interface DaySummary {
+  date: string;
+  maxAvailable: number;
+  /** 그 날에서 가장 좋은 구간. 되는 사람이 없으면 null */
+  best: Segment | null;
+  responses: (Omit<Entry, "date"> & { participantId: string })[];
+  /** 약속에는 답했지만 이 날짜는 고르지 않은 사람 */
+  unselected: string[];
+}
+
+export interface Participant {
+  id: string;
+  nickname: string;
+  responded: boolean;
+}
+
+export interface Summary {
+  meeting: Pick<Meeting, "publicId" | "name" | "startDate" | "endDate" | "confirmed">;
+  participants: Participant[];
+  respondedCount: number;
+  /** 답이 하나도 없는 날짜는 들어 있지 않습니다. */
+  days: DaySummary[];
+  recommendations: (Segment & { date: string })[];
+}
+
+export function getSummary(id: string) {
+  return request<Summary>("GET", `/meetings/${encodeURIComponent(id)}/summary`);
+}
