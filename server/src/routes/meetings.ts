@@ -22,7 +22,7 @@ meetingsRouter.use((_req, res, next) => {
 
 // 형식부터 틀린 ID는 DB까지 가지 않고 404로 끝냅니다.
 meetingsRouter.param("id", (_req, _res, next, id: string) => {
-  if (!/^[\w-]{22}$/.test(id)) meetingService.throwNotFound();
+  if (!meetingService.isPublicId(id)) meetingService.throwNotFound();
   next();
 });
 
