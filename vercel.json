@@ -7,11 +7,13 @@
   "regions": ["sin1"],
   "functions": {
     "api/index.ts": {
-      "maxDuration": 10
+      "maxDuration": 10,
+      "includeFiles": "client/dist/index.html"
     }
   },
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api" },
+    { "source": "/m/:path*", "destination": "/api" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

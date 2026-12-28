@@ -9,6 +9,11 @@ import { limitCreate } from "./rate-limit.js";
 
 type Meeting = NonNullable<Awaited<ReturnType<typeof meetings.findMeeting>>>;
 
+/** 형식부터 틀린 ID는 DB까지 가지 않게 합니다. */
+export function isPublicId(id: string): boolean {
+  return /^[\w-]{22}$/.test(id);
+}
+
 export async function getMeetingOrThrow(publicId: string): Promise<Meeting> {
   return (await meetings.findMeeting(publicId)) ?? throwNotFound();
 }

@@ -14,6 +14,40 @@
   --color-berry: #a8322a; /* 빨강 */
   --color-overlap: #f6e9c8; /* 겹치는 시간 */
   --color-confirm: #7e241f; /* 확정 배경 */
+  --color-line: #c9d4cf; /* 입력칸 테두리와 구분선 */
+}
+
+/* 트리 불빛. 기기에서 "동작 줄이기"를 켠 사람에게는 깜빡이지 않습니다. */
+@media (prefers-reduced-motion: no-preference) {
+  .twinkle {
+    animation: twinkle 4s ease-in-out infinite;
+  }
+}
+
+/* 확정한 순간의 눈. 한 번 내리고 끝납니다. */
+.snowfall {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .snowfall {
+    display: block;
+  }
+  .snowflake {
+    animation: snow linear both;
+  }
+}
+
+@keyframes snow {
+  to {
+    transform: translate(24px, 105vh);
+  }
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.4;
+  }
 }
 
 html {
@@ -22,4 +56,5 @@ html {
 
 body {
   @apply bg-white font-sans text-[14px] text-ink antialiased;
+  word-break: keep-all; /* 한글이 단어 중간에서 줄바꿈되지 않게 합니다. */
 }
