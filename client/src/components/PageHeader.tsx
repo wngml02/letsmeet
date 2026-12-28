@@ -21,7 +21,7 @@ export function PageHeader({ eyebrow, title, description }: PageHeaderProps) {
           <Sparkle x={128} y={92} size={6} />
           <Sparkle x={24} y={130} size={5} />
         </svg>
-        <div className="relative pr-[110px]">
+        <div className="relative pr-[110px] [overflow-wrap:anywhere]">
           <p className="text-[13px] leading-5 text-gold">{eyebrow}</p>
           <h1 className="mt-1.5 text-[25px] leading-[34px] font-semibold">{title}</h1>
           {description && <p className="mt-3 text-[13px] leading-[21px] text-white/70">{description}</p>}

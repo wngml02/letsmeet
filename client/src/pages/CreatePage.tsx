@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { useNavigate } from "react-router";
-import { ApiError } from "../api/client";
+import { errorMessage } from "../api/client";
 import { createMeeting } from "../api/meetings";
 import { Button } from "../components/Button";
 import { Field } from "../components/Field";
@@ -30,7 +30,7 @@ export function CreatePage() {
       navigate("/new/done", { state, replace: true });
     } catch (err) {
       // 입력값은 state에 그대로 있으므로, 실패해도 다시 적을 필요가 없습니다.
-      setError(err instanceof ApiError ? err.message : "잠시 후 다시 시도해 주세요.");
+      setError(errorMessage(err));
       setSaving(false);
     }
   }

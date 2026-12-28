@@ -37,7 +37,7 @@ const Entry = z
     status: z.enum(["AVAILABLE", "MAYBE", "UNAVAILABLE"]),
     startMin: startMin.nullish(),
     endMin: endMin.nullish(),
-    memo: text.trim().max(200).nullish(),
+    memo: text.trim().max(200, "한마디는 200자까지 쓸 수 있어요.").nullish(),
   })
   // 불가면 시간을 저장하지 않습니다.
   .transform((e) => ({

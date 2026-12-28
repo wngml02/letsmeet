@@ -12,3 +12,31 @@ export function addDays(date: string, days: number): string {
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
+
+export const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"] as const;
+
+/** 0(일)~6(토) */
+export function weekdayOf(date: string): number {
+  return new Date(`${date}T00:00:00Z`).getUTCDay();
+}
+
+export const monthOf = (date: string) => Number(date.slice(5, 7));
+export const dayOf = (date: string) => Number(date.slice(8, 10));
+
+/** 12월 27일 일요일 */
+export function formatDate(date: string): string {
+  return `${monthOf(date)}월 ${dayOf(date)}일 ${WEEKDAYS[weekdayOf(date)]}요일`;
+}
+
+const MAX_WEEKS_ON_ONE_PAGE = 6;
+
+/** 후보 기간을 달력 페이지로 나눕니다. 짧으면 월이 바뀌어도 한 장에 이어서, 길면 월마다 한 장씩입니다. */
+export function toCalendarPages(startDate: string, endDate: string): string[][] {
+  const dates: string[] = [];
+  for (let date = startDate; date <= endDate; date = addDays(date, 1)) dates.push(date);
+
+  const weeks = Math.ceil((weekdayOf(startDate) + dates.length) / 7);
+  if (weeks <= MAX_WEEKS_ON_ONE_PAGE) return [dates];
+  const months = [...new Set(dates.map((date) => date.slice(0, 7)))];
+  return months.map((month) => dates.filter((date) => date.startsWith(month)));
+}

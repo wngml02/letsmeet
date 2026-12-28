@@ -37,3 +37,8 @@ export async function request<T>(method: string, path: string, body?: unknown): 
   const message = error?.details?.[0]?.message ?? error?.message ?? "잠시 후 다시 시도해 주세요.";
   throw new ApiError(res.status, error?.code ?? "INTERNAL", message);
 }
+
+/** 잡은 오류를 화면에 보여 줄 문장으로 바꿉니다. */
+export function errorMessage(err: unknown): string {
+  return err instanceof ApiError ? err.message : "잠시 후 다시 시도해 주세요.";
+}
