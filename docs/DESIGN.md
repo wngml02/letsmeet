@@ -28,7 +28,7 @@ letsmeet/
 ├─ PROMPT.md · README.md · .env.example · .gitignore
 ├─ package.json              # npm workspaces: client, server
 ├─ vercel.json               # regions, rewrites, 함수 설정
-├─ docker-compose.yml        # 로컬용 Postgres(5432) + 테스트용 Postgres(5433)
+├─ docker-compose.yml        # 로컬용 Postgres(5434) + 테스트용 Postgres(5433)
 ├─ .github/workflows/ci.yml  # lint → typecheck → test → build
 ├─ api/
 │  └─ index.ts               # Vercel 함수 진입점. server의 createApp()을 export만 함
@@ -54,8 +54,9 @@ letsmeet/
    │  ├─ repositories/       # Prisma 쿼리만
    │  ├─ domain/             # DB와 무관한 순수 함수: recommend, time, date, ics
    │  ├─ schemas/            # Zod 요청 스키마 (OpenAPI 문서도 여기서 생성)
-   │  ├─ middleware/         # errorHandler, session, hostAuth, rateLimit
-   │  └─ lib/                # crypto(해시·서명), AppError, htmlEscape
+   │  ├─ openapi.ts          # OpenAPI 문서 조립
+   │  ├─ middleware/         # errorHandler
+   │  └─ lib/                # crypto(해시·서명), session(서명 쿠키), AppError, htmlEscape
    └─ tests/
       ├─ unit/               # domain 순수 함수 테스트 (DB 없음)
       └─ integration/        # Supertest + 테스트용 Postgres
@@ -128,7 +129,15 @@ model RateLimit {
 
 - **PIN**: 4자리라 경우의 수가 1만 개뿐입니다. 그래서 진짜 방어는 횟수 제한이고, scrypt 해시는 DB 유출 시 시간을 끄는 역할입니다.
 - **방장 토큰**: 32바이트 랜덤이라 SHA-256 한 번이면 충분하고, 해시값으로 바로 조회할 수 있습니다.
-- **횟수 제한**: 고정 윈도우 방식입니다. `INSERT … ON CONFLICT DO UPDATE SET count = count + 1 RETURNING count` 쿼리 하나로 셉니다. 만료된 행은 요청 때 확률적으로 지우고, IP는 HMAC으로 저장합니다.
+- **횟수 제한**: 고정 윈도우 방식입니다. `INSERT … ON CONFLICT DO UPDATE SET count = count + 1 RETURNING count` 쿼리 하나로 셉니다. 만료된 행은 요청 때 확률적으로 지우고, IP는 HMAC으로 저장합니다. PIN 제한은 닉네임을 알아야 셀 수 있어 미들웨어가 아닌 서비스에서 호출합니다.
+
+  | 대상 | 제한 |
+  |---|---|
+  | 약속 만들기 (IP) | 1시간 20번 |
+  | 참여 (약속 + IP) | 15분 30번 |
+  | PIN 틀림 (참여자) | 15분 5번, 하루 30번. 맞으면 초기화 |
+
+  남이 일부러 틀려서 잠글 수 있다는 점은 감수합니다. 이미 들어와 있는 사람은 쿠키가 30일 유지되어 영향이 없습니다.
 
 ## 3. API 명세
 
@@ -153,7 +162,8 @@ model RateLimit {
 | `GET /m/:id`, `/m/:id/*` | - | 함수가 `index.html`에 OG 태그(이스케이프된 약속 이름)를 넣어 응답 |
 
 - **PUT 전체 교체**: 보낸 목록이 곧 내 응답이고, 빠진 날짜는 미선택입니다. `deleteMany` + `createMany`를 한 트랜잭션으로 처리합니다.
-- **summary**: `include` 쿼리 1번으로 가져와 메모리에서 계산합니다(N+1 없음).
+  확정과 동시에 들어온 저장은 약속 행 `FOR SHARE` 락으로 막습니다. 확정이 먼저면 저장은 409입니다.
+- **summary**: 조회 한 번(`include`)으로 가져와 메모리에서 계산합니다(N+1 없음). 응답이 하나도 없는 날짜는 `days`에 넣지 않습니다.
 - **세션 쿠키**: `Path=/api/meetings/<publicId>`, 값은 `participantId.만료시각.HMAC`입니다. DB 세션 테이블이 없는 대신 개별 세션을 강제로 끊을 수 없습니다.
 - **방장 링크**: `/m/:id/host#토큰` 형태입니다. 토큰을 fragment에 둬서 서버 로그와 Referer에 남지 않게 하고, 화면이 한 번 `host-session`으로 보내 httpOnly 쿠키로 바꿉니다.
 - **Swagger**: `swagger-ui-express`는 정적 파일을 `node_modules`에서 서빙해 Vercel 번들에서 빠질 수 있으므로, UI 스크립트는 CDN에서 로드합니다.
